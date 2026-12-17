@@ -1,3 +1,9 @@
+## [1.2.0](https://github.com/saleh536000/oneplus-ir-patches/compare/v1.1.0...v1.2.0) (2026-12-17)
+
+### ✨ New Features
+
+* add OnePlus IR Remote support patch ([49c1fae](https://github.com/saleh536000/oneplus-ir-patches/commit/49c1fae9d511398abe797ef34299342ccb04ad71))
+
 ## [1.1.0](https://github.com/saleh536000/oneplus-ir-patches/compare/v1.0.0...v1.1.0) (2026-12-17)
 
 ### ✨ New Features
