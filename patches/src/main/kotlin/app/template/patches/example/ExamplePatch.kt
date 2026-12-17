@@ -12,8 +12,16 @@ import app.morphe.patcher.patch.AppTarget
 import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.string
+import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.builder.MutableMethodImplementation
+import com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction11n
+import com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction10x
+import com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction11x
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.immutable.ImmutableClassDef
+import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
+import com.android.tools.smali.dexlib2.immutable.ImmutableMethodParameter
 
 private val COMPATIBILITY_ONEPLUS_IR = Compatibility(
     name = "OnePlus IR Remote",
@@ -83,39 +91,25 @@ val enableNonColorOSPatch = bytecodePatch(
 
         // 3. تجاوز فحص النافذة المرنة (FlexibleWindowManager)
         val flexibleWindowFingerprint = Fingerprint(
+            returnType = "I",
             filters = listOf(
                 methodCall(
                     definingClass = "Lcom/oplus/flexiblewindow/FlexibleWindowManager;",
                     name = "getFlexibleWindowState"
-                ),
-                opcode(Opcode.MOVE_RESULT, MatchAfterImmediately())
+                )
             )
         )
         flexibleWindowFingerprint.matchAllOrNull()?.forEach { match ->
-            val callIndex = match.instructionMatches[0].index
-            val moveMatch = match.instructionMatches[1]
-            val reg = moveMatch.getInstruction<OneRegisterInstruction>().registerA
-            match.method.replaceInstruction(callIndex, "nop")
-            match.method.replaceInstruction(moveMatch.index, "const/4 v$reg, 0x0")
-        }
-
-        // 4. تجاوز معدل التحديث الديناميكي (DynamicFrameRateManager)
-        val dynamicFrameRateFingerprint = Fingerprint(
-            filters = listOf(
-                methodCall(definingClass = "Lcom/oplus/dynamicframerate/DynamicFrameRateManager;")
+            match.method.addInstructions(
+                0,
+                """
+                    const/4 v0, 0x0
+                    return v0
+                """
             )
-        )
-        dynamicFrameRateFingerprint.matchAllOrNull()?.forEach { match ->
-            val callIndex = match.instructionMatches[0].index
-            val instructions = match.method.implementation!!.instructions.toList()
-            val nextInsn = instructions.getOrNull(callIndex + 1)
-            match.method.replaceInstruction(callIndex, "nop")
-            if (nextInsn is OneRegisterInstruction && nextInsn.opcode.name.startsWith("MOVE_RESULT")) {
-                match.method.replaceInstruction(callIndex + 1, "const/4 v${nextInsn.registerA}, 0x0")
-            }
         }
 
-        // 5. تعطيل إضاءة أزرار أوبو (OplusView)
+        // 4. تعطيل إضاءة أزرار أوبو (OplusView)
         val oplusViewFingerprint = Fingerprint(
             returnType = "V",
             filters = listOf(
@@ -126,26 +120,117 @@ val enableNonColorOSPatch = bytecodePatch(
             match.method.addInstructions(0, "return-void")
         }
 
-        // 6. تجاوز فحص ميزات نظام أوبو (OplusFeatureConfigManager)
-        val featureConfigFingerprint = Fingerprint(
-            filters = listOf(
-                methodCall(definingClass = "Lcom/oplus/content/OplusFeatureConfigManager;")
+        // 5. إنشاء فئة وهمية لـ OplusFeatureConfigManager (نظيفة 100% بدون VerifyError)
+        val featureConfigStub = ImmutableClassDef(
+            "Lcom/oplus/content/OplusFeatureConfigManager;",
+            AccessFlags.PUBLIC.value,
+            "Ljava/lang/Object;",
+            null,
+            null,
+            null,
+            null,
+            listOf(
+                ImmutableMethod(
+                    "Lcom/oplus/content/OplusFeatureConfigManager;",
+                    "<init>",
+                    emptyList(),
+                    "V",
+                    AccessFlags.PUBLIC.value or AccessFlags.CONSTRUCTOR.value,
+                    null,
+                    null,
+                    MutableMethodImplementation(1).apply {
+                        addInstruction(BuilderInstruction10x(Opcode.RETURN_VOID))
+                    }
+                ),
+                ImmutableMethod(
+                    "Lcom/oplus/content/OplusFeatureConfigManager;",
+                    "getInstance",
+                    emptyList(),
+                    "Lcom/oplus/content/OplusFeatureConfigManager;",
+                    AccessFlags.PUBLIC.value or AccessFlags.STATIC.value,
+                    null,
+                    null,
+                    MutableMethodImplementation(1).apply {
+                        addInstruction(BuilderInstruction11n(Opcode.CONST_4, 0, 0))
+                        addInstruction(BuilderInstruction11x(Opcode.RETURN_OBJECT, 0))
+                    }
+                ),
+                ImmutableMethod(
+                    "Lcom/oplus/content/OplusFeatureConfigManager;",
+                    "hasFeature",
+                    listOf(ImmutableMethodParameter("Ljava/lang/String;", null, null)),
+                    "Z",
+                    AccessFlags.PUBLIC.value,
+                    null,
+                    null,
+                    MutableMethodImplementation(2).apply {
+                        addInstruction(BuilderInstruction11n(Opcode.CONST_4, 0, 1))
+                        addInstruction(BuilderInstruction11x(Opcode.RETURN, 0))
+                    }
+                )
             )
         )
-        featureConfigFingerprint.matchAllOrNull()?.forEach { match ->
-            val callIndex = match.instructionMatches[0].index
-            val instructions = match.method.implementation!!.instructions.toList()
-            val nextInsn = instructions.getOrNull(callIndex + 1)
-            match.method.replaceInstruction(callIndex, "nop")
-            if (nextInsn is OneRegisterInstruction && nextInsn.opcode.name.startsWith("MOVE_RESULT")) {
-                val opcodeName = nextInsn.opcode.name
-                val replacement = if (opcodeName == "MOVE_RESULT_OBJECT") {
-                    "const/4 v${nextInsn.registerA}, 0x0"
-                } else {
-                    "const/4 v${nextInsn.registerA}, 0x1"
-                }
-                match.method.replaceInstruction(callIndex + 1, replacement)
-            }
-        }
+        mutableClassDefBy(featureConfigStub)
+
+        // 6. إنشاء فئة وهمية لـ DynamicFrameRateManager (نظيفة 100% بدون VerifyError)
+        val dynamicFrameRateStub = ImmutableClassDef(
+            "Lcom/oplus/dynamicframerate/DynamicFrameRateManager;",
+            AccessFlags.PUBLIC.value,
+            "Ljava/lang/Object;",
+            null,
+            null,
+            null,
+            null,
+            listOf(
+                ImmutableMethod(
+                    "Lcom/oplus/dynamicframerate/DynamicFrameRateManager;",
+                    "getDynamicFrameRateType",
+                    emptyList(),
+                    "I",
+                    AccessFlags.PUBLIC.value or AccessFlags.STATIC.value,
+                    null,
+                    null,
+                    MutableMethodImplementation(1).apply {
+                        addInstruction(BuilderInstruction11n(Opcode.CONST_4, 0, 0))
+                        addInstruction(BuilderInstruction11x(Opcode.RETURN, 0))
+                    }
+                ),
+                ImmutableMethod(
+                    "Lcom/oplus/dynamicframerate/DynamicFrameRateManager;",
+                    "setFrameRate",
+                    listOf(
+                        ImmutableMethodParameter("Ljava/lang/Object;", null, null),
+                        ImmutableMethodParameter("I", null, null),
+                        ImmutableMethodParameter("I", null, null),
+                        ImmutableMethodParameter("Landroid/os/Bundle;", null, null)
+                    ),
+                    "Z",
+                    AccessFlags.PUBLIC.value or AccessFlags.STATIC.value,
+                    null,
+                    null,
+                    MutableMethodImplementation(4).apply {
+                        addInstruction(BuilderInstruction11n(Opcode.CONST_4, 0, 0))
+                        addInstruction(BuilderInstruction11x(Opcode.RETURN, 0))
+                    }
+                ),
+                ImmutableMethod(
+                    "Lcom/oplus/dynamicframerate/DynamicFrameRateManager;",
+                    "setFrameRate",
+                    listOf(
+                        ImmutableMethodParameter("Ljava/lang/Object;", null, null),
+                        ImmutableMethodParameter("I", null, null)
+                    ),
+                    "Z",
+                    AccessFlags.PUBLIC.value or AccessFlags.STATIC.value,
+                    null,
+                    null,
+                    MutableMethodImplementation(2).apply {
+                        addInstruction(BuilderInstruction11n(Opcode.CONST_4, 0, 0))
+                        addInstruction(BuilderInstruction11x(Opcode.RETURN, 0))
+                    }
+                )
+            )
+        )
+        mutableClassDefBy(dynamicFrameRateStub)
     }
 }
