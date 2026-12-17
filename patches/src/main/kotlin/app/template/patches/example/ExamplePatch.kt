@@ -32,7 +32,7 @@ val enableNonColorOSPatch = bytecodePatch(
     description = "Allows OnePlus IR Remote to run on non-ColorOS/OxygenOS devices."
 ) {
     compatibleWith(COMPATIBILITY_ONEPLUS_IR)
-    extendWith("extensions/extension.rpe")
+    extendWith("extensions/extension.mpe")
 
     execute {
         // 1. تجاوز فحص إصدار واجهة ColorOS (COUIVersionUtil)
