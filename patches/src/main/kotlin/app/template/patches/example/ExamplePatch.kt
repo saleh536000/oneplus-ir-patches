@@ -12,16 +12,8 @@ import app.morphe.patcher.patch.AppTarget
 import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.string
-import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
-import com.android.tools.smali.dexlib2.builder.MutableMethodImplementation
-import com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction11n
-import com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction10x
-import com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction11x
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
-import com.android.tools.smali.dexlib2.immutable.ImmutableClassDef
-import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
-import com.android.tools.smali.dexlib2.immutable.ImmutableMethodParameter
 
 private val COMPATIBILITY_ONEPLUS_IR = Compatibility(
     name = "OnePlus IR Remote",
@@ -40,6 +32,7 @@ val enableNonColorOSPatch = bytecodePatch(
     description = "Allows OnePlus IR Remote to run on non-ColorOS/OxygenOS devices."
 ) {
     compatibleWith(COMPATIBILITY_ONEPLUS_IR)
+    extendWith("extensions/extension.rpe")
 
     execute {
         // 1. تجاوز فحص إصدار واجهة ColorOS (COUIVersionUtil)
@@ -119,118 +112,5 @@ val enableNonColorOSPatch = bytecodePatch(
         oplusViewFingerprint.matchAllOrNull()?.forEach { match ->
             match.method.addInstructions(0, "return-void")
         }
-
-        // 5. إنشاء فئة وهمية لـ OplusFeatureConfigManager (نظيفة 100% بدون VerifyError)
-        val featureConfigStub = ImmutableClassDef(
-            "Lcom/oplus/content/OplusFeatureConfigManager;",
-            AccessFlags.PUBLIC.value,
-            "Ljava/lang/Object;",
-            null,
-            null,
-            null,
-            null,
-            listOf(
-                ImmutableMethod(
-                    "Lcom/oplus/content/OplusFeatureConfigManager;",
-                    "<init>",
-                    emptyList(),
-                    "V",
-                    AccessFlags.PUBLIC.value or AccessFlags.CONSTRUCTOR.value,
-                    null,
-                    null,
-                    MutableMethodImplementation(1).apply {
-                        addInstruction(BuilderInstruction10x(Opcode.RETURN_VOID))
-                    }
-                ),
-                ImmutableMethod(
-                    "Lcom/oplus/content/OplusFeatureConfigManager;",
-                    "getInstance",
-                    emptyList(),
-                    "Lcom/oplus/content/OplusFeatureConfigManager;",
-                    AccessFlags.PUBLIC.value or AccessFlags.STATIC.value,
-                    null,
-                    null,
-                    MutableMethodImplementation(1).apply {
-                        addInstruction(BuilderInstruction11n(Opcode.CONST_4, 0, 0))
-                        addInstruction(BuilderInstruction11x(Opcode.RETURN_OBJECT, 0))
-                    }
-                ),
-                ImmutableMethod(
-                    "Lcom/oplus/content/OplusFeatureConfigManager;",
-                    "hasFeature",
-                    listOf(ImmutableMethodParameter("Ljava/lang/String;", null, null)),
-                    "Z",
-                    AccessFlags.PUBLIC.value,
-                    null,
-                    null,
-                    MutableMethodImplementation(2).apply {
-                        addInstruction(BuilderInstruction11n(Opcode.CONST_4, 0, 1))
-                        addInstruction(BuilderInstruction11x(Opcode.RETURN, 0))
-                    }
-                )
-            )
-        )
-        mutableClassDefBy(featureConfigStub)
-
-        // 6. إنشاء فئة وهمية لـ DynamicFrameRateManager (نظيفة 100% بدون VerifyError)
-        val dynamicFrameRateStub = ImmutableClassDef(
-            "Lcom/oplus/dynamicframerate/DynamicFrameRateManager;",
-            AccessFlags.PUBLIC.value,
-            "Ljava/lang/Object;",
-            null,
-            null,
-            null,
-            null,
-            listOf(
-                ImmutableMethod(
-                    "Lcom/oplus/dynamicframerate/DynamicFrameRateManager;",
-                    "getDynamicFrameRateType",
-                    emptyList(),
-                    "I",
-                    AccessFlags.PUBLIC.value or AccessFlags.STATIC.value,
-                    null,
-                    null,
-                    MutableMethodImplementation(1).apply {
-                        addInstruction(BuilderInstruction11n(Opcode.CONST_4, 0, 0))
-                        addInstruction(BuilderInstruction11x(Opcode.RETURN, 0))
-                    }
-                ),
-                ImmutableMethod(
-                    "Lcom/oplus/dynamicframerate/DynamicFrameRateManager;",
-                    "setFrameRate",
-                    listOf(
-                        ImmutableMethodParameter("Ljava/lang/Object;", null, null),
-                        ImmutableMethodParameter("I", null, null),
-                        ImmutableMethodParameter("I", null, null),
-                        ImmutableMethodParameter("Landroid/os/Bundle;", null, null)
-                    ),
-                    "Z",
-                    AccessFlags.PUBLIC.value or AccessFlags.STATIC.value,
-                    null,
-                    null,
-                    MutableMethodImplementation(4).apply {
-                        addInstruction(BuilderInstruction11n(Opcode.CONST_4, 0, 0))
-                        addInstruction(BuilderInstruction11x(Opcode.RETURN, 0))
-                    }
-                ),
-                ImmutableMethod(
-                    "Lcom/oplus/dynamicframerate/DynamicFrameRateManager;",
-                    "setFrameRate",
-                    listOf(
-                        ImmutableMethodParameter("Ljava/lang/Object;", null, null),
-                        ImmutableMethodParameter("I", null, null)
-                    ),
-                    "Z",
-                    AccessFlags.PUBLIC.value or AccessFlags.STATIC.value,
-                    null,
-                    null,
-                    MutableMethodImplementation(2).apply {
-                        addInstruction(BuilderInstruction11n(Opcode.CONST_4, 0, 0))
-                        addInstruction(BuilderInstruction11x(Opcode.RETURN, 0))
-                    }
-                )
-            )
-        )
-        mutableClassDefBy(dynamicFrameRateStub)
     }
 }
