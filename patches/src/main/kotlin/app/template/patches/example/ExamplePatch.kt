@@ -125,5 +125,27 @@ val enableNonColorOSPatch = bytecodePatch(
         oplusViewFingerprint.matchAllOrNull()?.forEach { match ->
             match.method.addInstructions(0, "return-void")
         }
+
+        // 6. تجاوز فحص ميزات نظام أوبو (OplusFeatureConfigManager)
+        val featureConfigFingerprint = Fingerprint(
+            filters = listOf(
+                methodCall(definingClass = "Lcom/oplus/content/OplusFeatureConfigManager;")
+            )
+        )
+        featureConfigFingerprint.matchAllOrNull()?.forEach { match ->
+            val callIndex = match.instructionMatches[0].index
+            val instructions = match.method.implementation!!.instructions.toList()
+            val nextInsn = instructions.getOrNull(callIndex + 1)
+            match.method.replaceInstruction(callIndex, "nop")
+            if (nextInsn is OneRegisterInstruction && nextInsn.opcode.name.startsWith("MOVE_RESULT")) {
+                val opcodeName = nextInsn.opcode.name
+                val replacement = if (opcodeName == "MOVE_RESULT_OBJECT") {
+                    "const/4 v${nextInsn.registerA}, 0x0"
+                } else {
+                    "const/4 v${nextInsn.registerA}, 0x1"
+                }
+                match.method.replaceInstruction(callIndex + 1, replacement)
+            }
+        }
     }
 }
