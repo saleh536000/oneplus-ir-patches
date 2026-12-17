@@ -12,7 +12,6 @@ import app.morphe.patcher.patch.AppTarget
 import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.string
-import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod.Companion.toMutable
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 
@@ -35,7 +34,7 @@ val enableNonColorOSPatch = bytecodePatch(
     compatibleWith(COMPATIBILITY_ONEPLUS_IR)
 
     execute {
-        // 1. العثور على فئة التحقق من واجهة ColorOS (COUIVersionUtil)
+        // 1. تجاوز فحص إصدار واجهة ColorOS (COUIVersionUtil)
         val versionClassFingerprint = Fingerprint(
             returnType = "I",
             parameters = emptyList(),
@@ -43,27 +42,25 @@ val enableNonColorOSPatch = bytecodePatch(
                 string("getOSVersionCode failed. error = ")
             )
         )
-        val versionClass = versionClassFingerprint.classDef
+        versionClassFingerprint.matchOrNull()?.let { versionMatch ->
+            versionMatch.classDef.methods.firstOrNull {
+                it.returnType == "Z" && it.parameters.isEmpty()
+            }?.addInstructions(
+                0,
+                """
+                    const/4 v0, 0x1
+                    return v0
+                """
+            )
 
-        // تعديل دالة التحقق من وجود ColorOS لتُرجع true (0x1) دائماً
-        versionClass.methods.firstOrNull {
-            it.returnType == "Z" && it.parameters.isEmpty()
-        }?.addInstructions(
-            0,
-            """
-                const/4 v0, 0x1
-                return v0
-            """
-        )
-
-        // تعديل دالة رقم إصدار ColorOS لتُرجع 0x24 دائماً
-        versionClassFingerprint.method.addInstructions(
-            0,
-            """
-                const/16 v0, 0x24
-                return v0
-            """
-        )
+            versionMatch.method.addInstructions(
+                0,
+                """
+                    const/16 v0, 0x24
+                    return v0
+                """
+            )
+        }
 
         // 2. إصلاح مورد androidx.startup المفقود في AppInitializer
         val appInitializerFingerprint = Fingerprint(
@@ -75,7 +72,7 @@ val enableNonColorOSPatch = bytecodePatch(
                 opcode(Opcode.MOVE_RESULT_OBJECT, MatchAfterImmediately())
             )
         )
-        appInitializerFingerprint.let { match ->
+        appInitializerFingerprint.matchOrNull()?.let { match ->
             val moveResultMatch = match.instructionMatches[1]
             val reg = moveResultMatch.getInstruction<OneRegisterInstruction>().registerA
             match.method.replaceInstruction(
