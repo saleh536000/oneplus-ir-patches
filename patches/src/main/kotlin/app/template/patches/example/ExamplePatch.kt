@@ -1,102 +1,132 @@
 package app.template.patches.example
 
+import app.morphe.patcher.Fingerprint
+import app.morphe.patcher.InstructionLocation.MatchAfterImmediately
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
+import app.morphe.patcher.methodCall
+import app.morphe.patcher.newInstance
+import app.morphe.patcher.opcode
+import app.morphe.patcher.patch.ApkFileType
+import app.morphe.patcher.patch.AppTarget
+import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.string
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod.Companion.toMutable
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+
+private val COMPATIBILITY_ONEPLUS_IR = Compatibility(
+    name = "OnePlus IR Remote",
+    packageName = "com.oplus.consumerIRApp",
+    apkFileType = ApkFileType.APK,
+    appIconColor = 0xFF0055,
+    targets = listOf(
+        AppTarget(version = null, isExperimental = true),
+        AppTarget(version = "17.0.35")
+    )
+)
 
 @Suppress("unused")
 val enableNonColorOSPatch = bytecodePatch(
     name = "Enable non-ColorOS ROM support",
     description = "Allows OnePlus IR Remote to run on non-ColorOS/OxygenOS devices."
 ) {
-    compatibleWith("com.oplus.consumerIRApp")
+    compatibleWith(COMPATIBILITY_ONEPLUS_IR)
 
     execute {
-        // 1. تجاوز فحص إصدار واجهة ColorOS (COUIVersionUtil)
-        classes.firstOrNull { classDef ->
-            classDef.methods.any { method ->
-                method.implementation?.instructions?.any {
-                    it.toString().contains("getOSVersionCode failed")
-                } == true
-            }
-        }?.let { versionClass ->
-            versionClass.methods.firstOrNull { it.returnType == "Z" && it.parameters.isEmpty() }?.addInstructions(
-                0,
-                """
-                    const/4 v0, 0x1
-                    return v0
-                """
+        // 1. العثور على فئة التحقق من واجهة ColorOS (COUIVersionUtil)
+        val versionClassFingerprint = Fingerprint(
+            returnType = "I",
+            parameters = emptyList(),
+            filters = listOf(
+                string("getOSVersionCode failed. error = ")
             )
-            versionClass.methods.firstOrNull { it.returnType == "I" && it.parameters.isEmpty() }?.addInstructions(
-                0,
-                """
-                    const/16 v0, 0x24
-                    return v0
-                """
-            )
-        }
+        )
+        val versionClass = versionClassFingerprint.classDef
+
+        // تعديل دالة التحقق من وجود ColorOS لتُرجع true (0x1) دائماً
+        versionClass.methods.firstOrNull {
+            it.returnType == "Z" && it.parameters.isEmpty()
+        }?.addInstructions(
+            0,
+            """
+                const/4 v0, 0x1
+                return v0
+            """
+        )
+
+        // تعديل دالة رقم إصدار ColorOS لتُرجع 0x24 دائماً
+        versionClassFingerprint.method.addInstructions(
+            0,
+            """
+                const/16 v0, 0x24
+                return v0
+            """
+        )
 
         // 2. إصلاح مورد androidx.startup المفقود في AppInitializer
-        classes.firstOrNull { it.type == "Landroidx/startup/AppInitializer;" }?.let { appInitClass ->
-            appInitClass.methods.firstOrNull {
-                it.name == "discoverAndInitialize" && it.parameterTypes.size == 1
-            }?.let { method ->
-                val instructions = method.implementation!!.instructions.toList()
-                val moveResultIndex = instructions.indexOfFirst { it.opcode == Opcode.MOVE_RESULT_OBJECT }
-                if (moveResultIndex != -1) {
-                    val reg = (instructions[moveResultIndex] as OneRegisterInstruction).registerA
-                    method.replaceInstruction(
-                        moveResultIndex,
-                        """const-string v$reg, "androidx.startup""""
-                    )
-                }
-            }
+        val appInitializerFingerprint = Fingerprint(
+            definingClass = "Landroidx/startup/AppInitializer;",
+            name = "discoverAndInitialize",
+            parameters = listOf("Landroid/os/Bundle;"),
+            filters = listOf(
+                methodCall(definingClass = "Landroid/content/Context;", name = "getString"),
+                opcode(Opcode.MOVE_RESULT_OBJECT, MatchAfterImmediately())
+            )
+        )
+        appInitializerFingerprint.let { match ->
+            val moveResultMatch = match.instructionMatches[1]
+            val reg = moveResultMatch.getInstruction<OneRegisterInstruction>().registerA
+            match.method.replaceInstruction(
+                moveResultMatch.index,
+                """const-string v$reg, "androidx.startup""""
+            )
         }
 
         // 3. تجاوز فحص النافذة المرنة (FlexibleWindowManager)
-        classes.forEach { classDef ->
-            classDef.methods.forEach { method ->
-                val instructions = method.implementation?.instructions?.toList() ?: return@forEach
-                instructions.forEachIndexed { index, insn ->
-                    if (insn.toString().contains("Lcom/oplus/flexiblewindow/FlexibleWindowManager;->getFlexibleWindowState")) {
-                        val moveResult = instructions.getOrNull(index + 1) as? OneRegisterInstruction
-                        if (moveResult != null) {
-                            method.replaceInstruction(index, "nop")
-                            method.replaceInstruction(index + 1, "const/4 v${moveResult.registerA}, 0x0")
-                        }
-                    }
-                }
-            }
+        val flexibleWindowFingerprint = Fingerprint(
+            filters = listOf(
+                methodCall(
+                    definingClass = "Lcom/oplus/flexiblewindow/FlexibleWindowManager;",
+                    name = "getFlexibleWindowState"
+                ),
+                opcode(Opcode.MOVE_RESULT, MatchAfterImmediately())
+            )
+        )
+        flexibleWindowFingerprint.matchAllOrNull()?.forEach { match ->
+            val callIndex = match.instructionMatches[0].index
+            val moveMatch = match.instructionMatches[1]
+            val reg = moveMatch.getInstruction<OneRegisterInstruction>().registerA
+            match.method.replaceInstruction(callIndex, "nop")
+            match.method.replaceInstruction(moveMatch.index, "const/4 v$reg, 0x0")
         }
 
         // 4. تجاوز معدل التحديث الديناميكي (DynamicFrameRateManager)
-        classes.forEach { classDef ->
-            classDef.methods.forEach { method ->
-                val instructions = method.implementation?.instructions?.toList() ?: return@forEach
-                instructions.forEachIndexed { index, insn ->
-                    if (insn.toString().contains("Lcom/oplus/dynamicframerate/DynamicFrameRateManager;->")) {
-                        val nextInsn = instructions.getOrNull(index + 1)
-                        method.replaceInstruction(index, "nop")
-                        if (nextInsn is OneRegisterInstruction && nextInsn.opcode.name.startsWith("MOVE_RESULT")) {
-                            method.replaceInstruction(index + 1, "const/4 v${nextInsn.registerA}, 0x0")
-                        }
-                    }
-                }
+        val dynamicFrameRateFingerprint = Fingerprint(
+            filters = listOf(
+                methodCall(definingClass = "Lcom/oplus/dynamicframerate/DynamicFrameRateManager;")
+            )
+        )
+        dynamicFrameRateFingerprint.matchAllOrNull()?.forEach { match ->
+            val callIndex = match.instructionMatches[0].index
+            val instructions = match.method.implementation!!.instructions.toList()
+            val nextInsn = instructions.getOrNull(callIndex + 1)
+            match.method.replaceInstruction(callIndex, "nop")
+            if (nextInsn is OneRegisterInstruction && nextInsn.opcode.name.startsWith("MOVE_RESULT")) {
+                match.method.replaceInstruction(callIndex + 1, "const/4 v${nextInsn.registerA}, 0x0")
             }
         }
 
         // 5. تعطيل إضاءة أزرار أوبو (OplusView)
-        classes.forEach { classDef ->
-            classDef.methods.forEach { method ->
-                val hasOplusView = method.implementation?.instructions?.any {
-                    it.toString().contains("Lcom/oplus/view/OplusView;")
-                } == true
-                if (hasOplusView && method.returnType == "V") {
-                    method.addInstructions(0, "return-void")
-                }
-            }
+        val oplusViewFingerprint = Fingerprint(
+            returnType = "V",
+            filters = listOf(
+                newInstance("Lcom/oplus/view/OplusView;")
+            )
+        )
+        oplusViewFingerprint.matchAllOrNull()?.forEach { match ->
+            match.method.addInstructions(0, "return-void")
         }
     }
 }
