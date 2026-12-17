@@ -1,15 +1,10 @@
-package com.oplus.dynamicframerate;
+package com.oplus.content;
 
-import android.os.Bundle;
-
-public class DynamicFrameRateManager {
-    public static int getDynamicFrameRateType() {
-        return 0;
+public class OplusFeatureConfigManager {
+    public static OplusFeatureConfigManager getInstance() {
+        return new OplusFeatureConfigManager();
     }
-    public static boolean setFrameRate(Object obj, int i1, int i2, Bundle bundle) {
-        return false;
-    }
-    public static boolean setFrameRate(Object obj, int i) {
-        return false;
+    public boolean hasFeature(String name) {
+        return true;
     }
 }
