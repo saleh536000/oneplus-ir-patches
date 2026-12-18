@@ -1,3 +1,9 @@
+## [1.6.5](https://github.com/saleh536000/oneplus-ir-patches/compare/v1.6.4...v1.6.5) (2026-12-18)
+
+### 🐛 Bug Fixes
+
+* remove constructor injection in COUIRecyclerView to fix VerifyError ([9c3e2df](https://github.com/saleh536000/oneplus-ir-patches/commit/9c3e2dfd1ddd3a13daef6d732d4ae1a49b92ab8b))
+
 ## [1.6.4](https://github.com/saleh536000/oneplus-ir-patches/compare/v1.6.3...v1.6.4) (2026-12-18)
 
 ### 🐛 Bug Fixes
