@@ -1,3 +1,9 @@
+## [1.6.1](https://github.com/saleh536000/oneplus-ir-patches/compare/v1.6.0...v1.6.1) (2026-12-18)
+
+### 🐛 Bug Fixes
+
+* hook signature spoofing in IrApplication onCreate ([291a7c3](https://github.com/saleh536000/oneplus-ir-patches/commit/291a7c310bf42b98d68188b531d430213fadd1d5))
+
 ## [1.6.0](https://github.com/saleh536000/oneplus-ir-patches/compare/v1.5.0...v1.6.0) (2026-12-18)
 
 ### ✨ New Features
