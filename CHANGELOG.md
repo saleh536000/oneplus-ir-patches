@@ -1,3 +1,13 @@
+## [1.7.0](https://github.com/saleh536000/oneplus-ir-patches/compare/v1.6.10...v1.7.0) (2026-12-18)
+
+### ✨ New Features
+
+* support Android 10 to 17 by lowering minSdkVersion to 29 ([5068570](https://github.com/saleh536000/oneplus-ir-patches/commit/50685704adef4770a1a3790063bb559d764d8bbc))
+
+### 🐛 Bug Fixes
+
+* enable scrolling inside DeviceFragment recycler view ([9cbc319](https://github.com/saleh536000/oneplus-ir-patches/commit/9cbc319958293930809ef5f9e6854501c4462c03))
+
 ## [1.6.10](https://github.com/saleh536000/oneplus-ir-patches/compare/v1.6.9...v1.6.10) (2026-12-18)
 
 ### 🐛 Bug Fixes
