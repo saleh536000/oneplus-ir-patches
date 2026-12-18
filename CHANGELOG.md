@@ -1,3 +1,9 @@
+## [1.6.4](https://github.com/saleh536000/oneplus-ir-patches/compare/v1.6.3...v1.6.4) (2026-12-18)
+
+### 🐛 Bug Fixes
+
+* force native overscroll in COUIRecyclerView to fix scrolling ([d7beff6](https://github.com/saleh536000/oneplus-ir-patches/commit/d7beff6612df49268ccda9571de0c31d5cc8c19f))
+
 ## [1.6.3](https://github.com/saleh536000/oneplus-ir-patches/compare/v1.6.2...v1.6.3) (2026-12-18)
 
 ### 🐛 Bug Fixes
