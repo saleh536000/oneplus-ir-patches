@@ -1,3 +1,9 @@
+## [1.6.7](https://github.com/saleh536000/oneplus-ir-patches/compare/v1.6.6...v1.6.7) (2026-12-18)
+
+### 🐛 Bug Fixes
+
+* delegate COUIScrollView touch events to standard Android ScrollView ([8a0ae7f](https://github.com/saleh536000/oneplus-ir-patches/commit/8a0ae7f3fe42eccc780fa1122ee413b02d060c94))
+
 ## [1.6.6](https://github.com/saleh536000/oneplus-ir-patches/compare/v1.6.5...v1.6.6) (2026-12-18)
 
 ### 🐛 Bug Fixes
