@@ -1,3 +1,9 @@
+## [1.6.9](https://github.com/saleh536000/oneplus-ir-patches/compare/v1.6.8...v1.6.9) (2026-12-18)
+
+### 🐛 Bug Fixes
+
+* revert COUIScrollView override to restore Add Device screen ([e54460b](https://github.com/saleh536000/oneplus-ir-patches/commit/e54460b068c28a3cfed781f25156a5e29c9c610d))
+
 ## [1.6.8](https://github.com/saleh536000/oneplus-ir-patches/compare/v1.6.7...v1.6.8) (2026-12-18)
 
 ### 🐛 Bug Fixes
