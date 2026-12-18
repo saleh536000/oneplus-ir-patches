@@ -29,12 +29,25 @@ private val COMPATIBILITY_ONEPLUS_IR = Compatibility(
 @Suppress("unused")
 val enableNonColorOSPatch = bytecodePatch(
     name = "Enable non-ColorOS ROM support",
-    description = "Allows OnePlus IR Remote to run on non-ColorOS/OxygenOS devices."
+    description = "Allows OnePlus IR Remote to run on non-ColorOS/OxygenOS devices with full cloud database access."
 ) {
     compatibleWith(COMPATIBILITY_ONEPLUS_IR)
     extendWith("extensions/extension.mpe")
 
     execute {
+        // 0. تفعيل انتحال التوقيع الأصلي (Signature Spoofing) عند بدء التطبيق للاتصال بخوادم Kookong
+        val appAttachFingerprint = Fingerprint(
+            definingClass = "Lcom/oplus/consumerIRApp/navigation/IrApplication;",
+            name = "attachBaseContext",
+            parameters = listOf("Landroid/content/Context;")
+        )
+        appAttachFingerprint.matchOrNull()?.let { match ->
+            match.method.addInstructions(
+                0,
+                "invoke-static {p1}, Lapp/template/extension/SignatureSpoof;->hook(Landroid/content/Context;)V"
+            )
+        }
+
         // 1. تجاوز فحص إصدار واجهة ColorOS (COUIVersionUtil)
         val versionClassFingerprint = Fingerprint(
             returnType = "I",
