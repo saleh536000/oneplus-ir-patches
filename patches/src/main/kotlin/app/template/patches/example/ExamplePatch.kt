@@ -35,16 +35,16 @@ val enableNonColorOSPatch = bytecodePatch(
     extendWith("extensions/extension.mpe")
 
     execute {
-        // 0. تفعيل انتحال التوقيع الأصلي (Signature Spoofing) عند بدء التطبيق للاتصال بخوادم Kookong
-        val appAttachFingerprint = Fingerprint(
+        // 0. تفعيل انتحال التوقيع الأصلي في بداية onCreate قبل تهيئة خوادم Kookong
+        val appOnCreateFingerprint = Fingerprint(
             definingClass = "Lcom/oplus/consumerIRApp/navigation/IrApplication;",
-            name = "attachBaseContext",
-            parameters = listOf("Landroid/content/Context;")
+            name = "onCreate",
+            parameters = emptyList()
         )
-        appAttachFingerprint.matchOrNull()?.let { match ->
+        appOnCreateFingerprint.matchOrNull()?.let { match ->
             match.method.addInstructions(
                 0,
-                "invoke-static {p1}, Lapp/template/extension/SignatureSpoof;->hook(Landroid/content/Context;)V"
+                "invoke-static {p0}, Lapp/template/extension/SignatureSpoof;->hook(Landroid/content/Context;)V"
             )
         }
 
