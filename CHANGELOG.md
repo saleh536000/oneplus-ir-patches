@@ -1,3 +1,9 @@
+## [1.6.3](https://github.com/saleh536000/oneplus-ir-patches/compare/v1.6.2...v1.6.3) (2026-12-18)
+
+### 🐛 Bug Fixes
+
+* enable standard scrolling by returning false for ColorOS UI features ([449e6df](https://github.com/saleh536000/oneplus-ir-patches/commit/449e6df9358b0c8966fcaf991ac4b5e8c469498c))
+
 ## [1.6.2](https://github.com/saleh536000/oneplus-ir-patches/compare/v1.6.1...v1.6.2) (2026-12-18)
 
 ### 🐛 Bug Fixes
