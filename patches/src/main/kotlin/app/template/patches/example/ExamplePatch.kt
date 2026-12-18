@@ -159,7 +159,7 @@ val enableNonColorOSPatch = bytecodePatch(
             )
         }
 
-        // 6. إجبار COUIScrollView على استخدام التمرير القياسي لـ ScrollView في أندرويد
+        // 6. إجبار COUIScrollView على استخدام التمرير القياسي لـ NestedScrollView
         val couiScrollInterceptFingerprint = Fingerprint(
             definingClass = "Lcom/coui/appcompat/scrollview/COUIScrollView;",
             name = "onInterceptTouchEvent",
@@ -169,7 +169,7 @@ val enableNonColorOSPatch = bytecodePatch(
             match.method.addInstructions(
                 0,
                 """
-                    invoke-super {p0, p1}, Landroid/widget/ScrollView;->onInterceptTouchEvent(Landroid/view/MotionEvent;)Z
+                    invoke-super {p0, p1}, Landroidx/core/widget/NestedScrollView;->onInterceptTouchEvent(Landroid/view/MotionEvent;)Z
                     move-result v0
                     return v0
                 """
@@ -185,7 +185,7 @@ val enableNonColorOSPatch = bytecodePatch(
             match.method.addInstructions(
                 0,
                 """
-                    invoke-super {p0, p1}, Landroid/widget/ScrollView;->onTouchEvent(Landroid/view/MotionEvent;)Z
+                    invoke-super {p0, p1}, Landroidx/core/widget/NestedScrollView;->onTouchEvent(Landroid/view/MotionEvent;)Z
                     move-result v0
                     return v0
                 """
