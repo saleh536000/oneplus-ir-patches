@@ -158,5 +158,38 @@ val enableNonColorOSPatch = bytecodePatch(
                 """
             )
         }
+
+        // 6. إجبار COUIScrollView على استخدام التمرير القياسي لـ ScrollView في أندرويد
+        val couiScrollInterceptFingerprint = Fingerprint(
+            definingClass = "Lcom/coui/appcompat/scrollview/COUIScrollView;",
+            name = "onInterceptTouchEvent",
+            parameters = listOf("Landroid/view/MotionEvent;")
+        )
+        couiScrollInterceptFingerprint.matchOrNull()?.let { match ->
+            match.method.addInstructions(
+                0,
+                """
+                    invoke-super {p0, p1}, Landroid/widget/ScrollView;->onInterceptTouchEvent(Landroid/view/MotionEvent;)Z
+                    move-result v0
+                    return v0
+                """
+            )
+        }
+
+        val couiScrollTouchFingerprint = Fingerprint(
+            definingClass = "Lcom/coui/appcompat/scrollview/COUIScrollView;",
+            name = "onTouchEvent",
+            parameters = listOf("Landroid/view/MotionEvent;")
+        )
+        couiScrollTouchFingerprint.matchOrNull()?.let { match ->
+            match.method.addInstructions(
+                0,
+                """
+                    invoke-super {p0, p1}, Landroid/widget/ScrollView;->onTouchEvent(Landroid/view/MotionEvent;)Z
+                    move-result v0
+                    return v0
+                """
+            )
+        }
     }
 }
