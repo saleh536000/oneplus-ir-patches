@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-18T06:15:45",
-  "description": "## [1.6.8](https://github.com/saleh536000/oneplus-ir-patches/compare/v1.6.7...v1.6.8) (2026-12-18)\n\n### 🐛 Bug Fixes\n\n* delegate COUIScrollView touch events to NestedScrollView ([ca10c33](https://github.com/saleh536000/oneplus-ir-patches/commit/ca10c336d88314570c985168ba5d1b05baa32cb9))",
-  "download_url": "https://github.com/saleh536000/oneplus-ir-patches/releases/download/v1.6.8/patches-1.6.8.mpp",
+  "created_at": "2026-12-18T06:24:10",
+  "description": "## [1.6.9](https://github.com/saleh536000/oneplus-ir-patches/compare/v1.6.8...v1.6.9) (2026-12-18)\n\n### 🐛 Bug Fixes\n\n* revert COUIScrollView override to restore Add Device screen ([e54460b](https://github.com/saleh536000/oneplus-ir-patches/commit/e54460b068c28a3cfed781f25156a5e29c9c610d))",
+  "download_url": "https://github.com/saleh536000/oneplus-ir-patches/releases/download/v1.6.9/patches-1.6.9.mpp",
   "signature_download_url": "",
-  "version": "1.6.8"
+  "version": "1.6.9"
 }
