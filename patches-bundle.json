@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-18T05:04:51",
-  "description": "## [1.6.4](https://github.com/saleh536000/oneplus-ir-patches/compare/v1.6.3...v1.6.4) (2026-12-18)\n\n### 🐛 Bug Fixes\n\n* force native overscroll in COUIRecyclerView to fix scrolling ([d7beff6](https://github.com/saleh536000/oneplus-ir-patches/commit/d7beff6612df49268ccda9571de0c31d5cc8c19f))",
-  "download_url": "https://github.com/saleh536000/oneplus-ir-patches/releases/download/v1.6.4/patches-1.6.4.mpp",
+  "created_at": "2026-12-18T05:13:06",
+  "description": "## [1.6.5](https://github.com/saleh536000/oneplus-ir-patches/compare/v1.6.4...v1.6.5) (2026-12-18)\n\n### 🐛 Bug Fixes\n\n* remove constructor injection in COUIRecyclerView to fix VerifyError ([9c3e2df](https://github.com/saleh536000/oneplus-ir-patches/commit/9c3e2dfd1ddd3a13daef6d732d4ae1a49b92ab8b))",
+  "download_url": "https://github.com/saleh536000/oneplus-ir-patches/releases/download/v1.6.5/patches-1.6.5.mpp",
   "signature_download_url": "",
-  "version": "1.6.4"
+  "version": "1.6.5"
 }
