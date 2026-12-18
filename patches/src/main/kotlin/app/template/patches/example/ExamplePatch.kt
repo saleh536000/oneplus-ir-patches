@@ -126,7 +126,7 @@ val enableNonColorOSPatch = bytecodePatch(
             match.method.addInstructions(0, "return-void")
         }
 
-        // 5. إصلاح التمرير في قوائم COUIRecyclerView بإجبارها على التمرير القياسي لأندرويد
+        // 5. تفعيل التمرير القياسي لأندرويد في COUIRecyclerView بدون لمس دالة البناء
         val couiRecyclerFingerprint = Fingerprint(
             definingClass = "Landroidx/recyclerview/widget/COUIRecyclerView;",
             name = "setIsUseNativeOverScroll",
@@ -137,22 +137,6 @@ val enableNonColorOSPatch = bytecodePatch(
                 0,
                 """
                     const/4 p1, 0x1
-                """
-            )
-        }
-
-        val couiRecyclerInitFingerprint = Fingerprint(
-            definingClass = "Landroidx/recyclerview/widget/COUIRecyclerView;",
-            name = "<init>",
-            parameters = listOf("Landroid/content/Context;", "Landroid/util/AttributeSet;", "I")
-        )
-        couiRecyclerInitFingerprint.matchOrNull()?.let { match ->
-            val lastIndex = match.method.implementation!!.instructions.lastIndex
-            match.method.addInstructions(
-                lastIndex,
-                """
-                    const/4 v0, 0x1
-                    invoke-virtual {p0, v0}, Landroidx/recyclerview/widget/COUIRecyclerView;->setIsUseNativeOverScroll(Z)V
                 """
             )
         }
