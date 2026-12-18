@@ -1,3 +1,9 @@
+## [1.6.10](https://github.com/saleh536000/oneplus-ir-patches/compare/v1.6.9...v1.6.10) (2026-12-18)
+
+### 🐛 Bug Fixes
+
+* enable scrolling inside DeviceFragment recycler view ([10cb8d6](https://github.com/saleh536000/oneplus-ir-patches/commit/10cb8d662d662657ffae131ab9d26ee503f87aa3))
+
 ## [1.6.9](https://github.com/saleh536000/oneplus-ir-patches/compare/v1.6.8...v1.6.9) (2026-12-18)
 
 ### 🐛 Bug Fixes
