@@ -10,10 +10,11 @@ import app.morphe.patcher.opcode
 import app.morphe.patcher.patch.ApkFileType
 import app.morphe.patcher.patch.AppTarget
 import app.morphe.patcher.patch.Compatibility
-import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.patch
 import app.morphe.patcher.string
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import org.w3c.dom.Element
 
 private val COMPATIBILITY_ONEPLUS_IR = Compatibility(
     name = "OnePlus IR Remote",
@@ -27,14 +28,32 @@ private val COMPATIBILITY_ONEPLUS_IR = Compatibility(
 )
 
 @Suppress("unused")
-val enableNonColorOSPatch = bytecodePatch(
+val enableNonColorOSPatch = patch(
     name = "Enable non-ColorOS ROM support",
-    description = "Allows OnePlus IR Remote to run on non-ColorOS/OxygenOS devices with full cloud database access."
+    description = "Allows OnePlus IR Remote to run on Android 10 to 17 across non-ColorOS/OxygenOS devices with full cloud database access."
 ) {
     compatibleWith(COMPATIBILITY_ONEPLUS_IR)
     extendWith("extensions/extension.mpe")
 
     execute {
+        // تعديل AndroidManifest.xml لدعم أندرويد 10 (API 29) وحتى أندرويد 17 (API 37)
+        document("AndroidManifest.xml").use { document ->
+            val usesSdkList = document.getElementsByTagName("uses-sdk")
+            if (usesSdkList.length > 0) {
+                val usesSdk = usesSdkList.item(0) as Element
+                usesSdk.setAttribute("android:minSdkVersion", "29")
+            }
+
+            // خفض الحد الأدنى لإصدار OSDK في meta-data ليتوافق مع الأجهزة الأقدم
+            val metaDataList = document.getElementsByTagName("meta-data")
+            for (i in 0 until metaDataList.length) {
+                val meta = metaDataList.item(i) as Element
+                if (meta.getAttribute("android:name") == "minOsdkVersion") {
+                    meta.setAttribute("android:value", "29")
+                }
+            }
+        }
+
         // 0. تفعيل انتحال التوقيع الأصلي في بداية onCreate قبل تهيئة خوادم Kookong
         val appOnCreateFingerprint = Fingerprint(
             definingClass = "Lcom/oplus/consumerIRApp/navigation/IrApplication;",
