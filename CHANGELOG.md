@@ -1,3 +1,9 @@
+## [1.6.2](https://github.com/saleh536000/oneplus-ir-patches/compare/v1.6.1...v1.6.2) (2026-12-18)
+
+### 🐛 Bug Fixes
+
+* add FlexibleWindowManager stub class ([fd715d1](https://github.com/saleh536000/oneplus-ir-patches/commit/fd715d1328eb9539e345ae34d5e2020197c5edd3))
+
 ## [1.6.1](https://github.com/saleh536000/oneplus-ir-patches/compare/v1.6.0...v1.6.1) (2026-12-18)
 
 ### 🐛 Bug Fixes
