@@ -1,3 +1,9 @@
+## [1.6.8](https://github.com/saleh536000/oneplus-ir-patches/compare/v1.6.7...v1.6.8) (2026-12-18)
+
+### 🐛 Bug Fixes
+
+* delegate COUIScrollView touch events to NestedScrollView ([ca10c33](https://github.com/saleh536000/oneplus-ir-patches/commit/ca10c336d88314570c985168ba5d1b05baa32cb9))
+
 ## [1.6.7](https://github.com/saleh536000/oneplus-ir-patches/compare/v1.6.6...v1.6.7) (2026-12-18)
 
 ### 🐛 Bug Fixes
