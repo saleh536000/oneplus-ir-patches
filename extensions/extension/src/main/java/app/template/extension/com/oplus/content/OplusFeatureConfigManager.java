@@ -4,7 +4,11 @@ public class OplusFeatureConfigManager {
     public static OplusFeatureConfigManager getInstance() {
         return new OplusFeatureConfigManager();
     }
+
     public boolean hasFeature(String name) {
-        return true;
+        if (name != null && (name.contains("ir") || name.contains("IR") || name.contains("consumer"))) {
+            return true;
+        }
+        return false;
     }
 }
