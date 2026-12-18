@@ -57,9 +57,17 @@ public class SignatureSpoof implements InvocationHandler {
         sPackageManagerField.set(currentActivityThread, proxy);
 
         PackageManager pm = context.getPackageManager();
-        Field mPmField = pm.getClass().getDeclaredField("mPM");
-        mPmField.setAccessible(true);
-        mPmField.set(pm, proxy);
+        Class<?> pmClass = pm.getClass();
+        while (pmClass != null) {
+            try {
+                Field mPmField = pmClass.getDeclaredField("mPM");
+                mPmField.setAccessible(true);
+                mPmField.set(pm, proxy);
+                break;
+            } catch (NoSuchFieldException ignored) {
+                pmClass = pmClass.getSuperclass();
+            }
+        }
     }
 
     @Override
