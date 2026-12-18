@@ -1,3 +1,9 @@
+## [1.6.6](https://github.com/saleh536000/oneplus-ir-patches/compare/v1.6.5...v1.6.6) (2026-12-18)
+
+### 🐛 Bug Fixes
+
+* delegate COUIRecyclerView touch events to standard RecyclerView ([54751d9](https://github.com/saleh536000/oneplus-ir-patches/commit/54751d965919e3710a0af3faee590f41a675af6b))
+
 ## [1.6.5](https://github.com/saleh536000/oneplus-ir-patches/compare/v1.6.4...v1.6.5) (2026-12-18)
 
 ### 🐛 Bug Fixes
