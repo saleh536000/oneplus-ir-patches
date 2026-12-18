@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-18T06:24:10",
-  "description": "## [1.6.9](https://github.com/saleh536000/oneplus-ir-patches/compare/v1.6.8...v1.6.9) (2026-12-18)\n\n### 🐛 Bug Fixes\n\n* revert COUIScrollView override to restore Add Device screen ([e54460b](https://github.com/saleh536000/oneplus-ir-patches/commit/e54460b068c28a3cfed781f25156a5e29c9c610d))",
-  "download_url": "https://github.com/saleh536000/oneplus-ir-patches/releases/download/v1.6.9/patches-1.6.9.mpp",
+  "created_at": "2026-12-18T06:31:05",
+  "description": "## [1.6.10](https://github.com/saleh536000/oneplus-ir-patches/compare/v1.6.9...v1.6.10) (2026-12-18)\n\n### 🐛 Bug Fixes\n\n* enable scrolling inside DeviceFragment recycler view ([10cb8d6](https://github.com/saleh536000/oneplus-ir-patches/commit/10cb8d662d662657ffae131ab9d26ee503f87aa3))",
+  "download_url": "https://github.com/saleh536000/oneplus-ir-patches/releases/download/v1.6.10/patches-1.6.10.mpp",
   "signature_download_url": "",
-  "version": "1.6.9"
+  "version": "1.6.10"
 }
