@@ -125,5 +125,37 @@ val enableNonColorOSPatch = bytecodePatch(
         oplusViewFingerprint.matchAllOrNull()?.forEach { match ->
             match.method.addInstructions(0, "return-void")
         }
+
+        // 5. إجبار COUIScrollView على السماح بالتمرير من خلال تجاوز دالة canScrollVertically
+        val canScrollFingerprint = Fingerprint(
+            definingClass = "Lcom/coui/appcompat/scrollview/COUIScrollView;",
+            name = "canScrollVertically",
+            parameters = listOf("I")
+        )
+        canScrollFingerprint.matchOrNull()?.let { match ->
+            match.method.addInstructions(
+                0,
+                """
+                    const/4 v0, 0x1
+                    return v0
+                """
+            )
+        }
+
+        // 6. تفعيل التمرير داخل شبكة الأجهزة في DeviceFragment مباشرة
+        val deviceFragmentCreateViewFingerprint = Fingerprint(
+            definingClass = "Lcom/oplus/consumerIRApp/navigation/fragment/DeviceFragment;",
+            name = "onCreateView",
+            filters = listOf(
+                methodCall(
+                    definingClass = "Landroidx/recyclerview/widget/RecyclerView;",
+                    name = "setNestedScrollingEnabled"
+                )
+            )
+        )
+        deviceFragmentCreateViewFingerprint.matchOrNull()?.let { match ->
+            val callIndex = match.instructionMatches[0].index
+            match.method.replaceInstruction(callIndex, "nop")
+        }
     }
 }
